@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo da Forca – The Juicy Arcade</title>
+    <link rel="icon" type="image/x-icon" href="img/uva.png">
+    <link rel="stylesheet" type="text/css" href="css/style.css" />
+</head>
+
+<body onload="sorteia()">
+
+    <div id="header">
+        <h1>The Juicy Arcade</h1>
+        <p>ARCADE DE FRUTAS</p>
+    </div>
+
+    <div id="jogo">
+
+        <!-- Cabeçalho -->
+        <header id="cabecalhoForca">
+            <a href="index.html" id="voltarBtn">&#8592; VOLTAR</a>
+            <h1 id="tituloForca">&#127815; JOGO DA FORCA</h1>
+        </header>
+
+        <!-- Painel principal -->
+        <div id="painelForca">
+
+            <!-- Coluna esquerda: placar + liquidificador -->
+            <div id="colunaEsq">
+                <div id="placar">
+                    <div id="acerto">ACERTOS: 0</div>
+                    <div id="errosContador">ERROS: 0 / 6</div>
+                    <div id="palcerta">✅ CERTAS: 0<br>❌ ERRADAS: 0</div>
+                </div>
+                <div id="imagemWrapper">
+                    <img id="imagem" src="images/forca1.png" alt="Liquidificador">
+                </div>
+            </div>
+
+            <!-- Coluna direita: tema + palavra + teclado -->
+            <div id="colunaDir">
+                <div id="tema">TEMA: —</div>
+
+                <div id="tentativa">
+                    <form id="tenta" autocomplete="off"></form>
+                </div>
+
+                <div id="mensagem"></div>
+
+                <div id="letras"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

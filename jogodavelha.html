@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Jogo da Velha</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+
+            background:
+                radial-gradient(circle, #fff 2px, transparent 3px) 10% 20%/250px 250px,
+                radial-gradient(circle, #ff6ad5 2px, transparent 3px) 60% 30%/220px 220px,
+                radial-gradient(circle, #c774ff 2px, transparent 3px) 30% 80%/280px 280px;
+
+            animation: luzes 2s infinite alternate;
+        }
+
+        @keyframes luzes {
+            from {
+                opacity: .3;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        #jogoVelha {
+            max-width: 700px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        #cabecalho {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        #titulo {
+            font-size: 50px;
+            color: white;
+            text-shadow: rgb(238, 91, 182) 3px 3px 10px;
+        }
+
+        #voltar {
+            position: absolute;
+            left: 0;
+            text-decoration: none;
+            color: rgb(214, 152, 255);
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        #voltar:hover {
+            color: #fff;
+            transform: translateX(-5px);
+        }
+
+
+        #painel {
+            background: rgba(8, 0, 28, .85);
+            border: 2px solid rgb(238, 91, 182);
+            border-radius: 10px;
+
+            padding: 30px;
+
+            box-shadow:
+                0 0 25px rgba(238, 91, 182, .4),
+                inset 0 0 25px rgba(162, 32, 248, .15);
+        }
+
+        #placar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+        }
+
+        .info {
+            color: white;
+            font-size: 22px;
+            text-shadow: rgb(238, 91, 182) 1px 1px 5px;
+        }
+
+        #tabuleiro {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .casa {
+            height: 130px;
+
+            background: rgba(162, 32, 248, .15);
+
+            border: 2px solid rgb(238, 91, 182);
+
+            border-radius: 8px;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            font-size: 70px;
+            font-weight: bold;
+
+            cursor: pointer;
+
+            transition: .2s;
+        }
+
+        .casa:hover {
+            transform: scale(1.05);
+
+            box-shadow:
+                0 0 15px rgba(238, 91, 182, .8);
+        }
+
+        .x {
+            color: #ff85da;
+        }
+
+        .o {
+            color: #7eff9f;
+        }
+
+        #resultado {
+            text-align: center;
+
+            margin-top: 25px;
+
+            font-size: 30px;
+            color: white;
+
+            min-height: 40px;
+        }
+
+        #novoJogo {
+            width: 100%;
+            margin-top: 20px;
+
+            height: 50px;
+
+            border: none;
+            border-radius: 8px;
+
+            background: rgba(162, 32, 248, .25);
+
+            border: 2px solid rgb(238, 91, 182);
+
+            color: white;
+
+            font-family: "Pixelify Sans", sans-serif;
+            font-size: 20px;
+
+            cursor: pointer;
+        }
+
+        #novoJogo:hover {
+            box-shadow: 0 0 20px rgba(238, 91, 182, .8);
+        }
+
+        #header {
+            text-align: center;
+            padding: 28px 0 18px;
+            width: 100%;
+        }
+
+        #header h1 {
+            font-size: clamp(38px, 6.5vw, 82px);
+            color: #fff;
+            text-shadow: 0 0 30px rgba(238, 91, 182, 0.9), rgb(238, 91, 182) 3px 4px 0px;
+            line-height: 1;
+            letter-spacing: 2px;
+        }
+
+        #header p {
+            font-size: clamp(14px, 2.5vw, 24px);
+            color: rgb(235, 153, 203);
+            letter-spacing: 8px;
+            text-shadow: rgb(248, 32, 165) 1px 1px 6px;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="header">
+        <h1>The Juicy Arcade</h1>
+        <p>ARCADE DE FRUTAS</p>
+    </div>
+
+    <div id="jogoVelha">
+
+        <div id="cabecalho">
+            <a href="index.html" id="voltar">← VOLTAR</a>
+            <div id="titulo">🍌 JOGO DA VELHA</div>
+        </div>
+
+        <div id="painel">
+
+            <div id="placar">
+                <div class="info" id="vez">VEZ: X</div>
+                <div class="info">X: <span id="pontosX">0</span></div>
+                <div class="info">O: <span id="pontosO">0</span></div>
+            </div>
+
+            <div id="tabuleiro">
+
+                <div class="casa" id="casa0" onclick="jogar(0)"></div>
+                <div class="casa" id="casa1" onclick="jogar(1)"></div>
+                <div class="casa" id="casa2" onclick="jogar(2)"></div>
+
+                <div class="casa" id="casa3" onclick="jogar(3)"></div>
+                <div class="casa" id="casa4" onclick="jogar(4)"></div>
+                <div class="casa" id="casa5" onclick="jogar(5)"></div>
+
+                <div class="casa" id="casa6" onclick="jogar(6)"></div>
+                <div class="casa" id="casa7" onclick="jogar(7)"></div>
+                <div class="casa" id="casa8" onclick="jogar(8)"></div>
+
+            </div>
+
+            <div id="resultado"></div>
+
+            <button id="novoJogo" onclick="reiniciar()">
+                ▶ NOVO JOGO
+            </button>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        let jogador = "X";
+
+        let acabou = false;
+
+        let pontosX = 0;
+        let pontosO = 0;
+
+        let tabuleiro = [
+            "", "", "",
+            "", "", "",
+            "", "", ""
+        ];
+
+        function jogar(pos) {
+
+            if (acabou) {
+                return;
+            }
+
+            if (tabuleiro[pos] != "") {
+                return;
+            }
+
+            tabuleiro[pos] = jogador;
+
+            let casa = document.getElementById("casa" + pos);
+
+            casa.innerHTML = jogador;
+
+            if (jogador == "X") {
+                casa.classList.add("x");
+            }
+            else {
+                casa.classList.add("o");
+            }
+
+            verificar();
+
+            if (acabou) {
+                return;
+            }
+
+            if (jogador == "X") {
+                jogador = "O";
+            }
+            else {
+                jogador = "X";
+            }
+
+            document.getElementById("vez").innerHTML =
+                "VEZ: " + jogador;
+        }
+
+        function verificar() {
+
+            let v = [
+                [0, 1, 2],
+                [3, 4, 5],
+                [6, 7, 8],
+
+                [0, 3, 6],
+                [1, 4, 7],
+                [2, 5, 8],
+
+                [0, 4, 8],
+                [2, 4, 6]
+            ];
+
+            for (let i = 0; i < v.length; i++) {
+
+                let a = v[i][0];
+                let b = v[i][1];
+                let c = v[i][2];
+
+                if (
+                    tabuleiro[a] != "" &&
+                    tabuleiro[a] == tabuleiro[b] &&
+                    tabuleiro[b] == tabuleiro[c]
+                ) {
+
+                    ganhou(tabuleiro[a]);
+
+                    return;
+                }
+            }
+
+            let empate = true;
+
+            for (let i = 0; i < tabuleiro.length; i++) {
+
+                if (tabuleiro[i] == "") {
+                    empate = false;
+                }
+            }
+
+            if (empate) {
+
+                acabou = true;
+
+                document.getElementById("resultado").innerHTML =
+                    "🤝 EMPATE!";
+            }
+        }
+
+        function ganhou(simbolo) {
+
+            acabou = true;
+
+            document.getElementById("resultado").innerHTML =
+                "🏆 JOGADOR " + simbolo + " VENCEU!";
+
+            if (simbolo == "X") {
+
+                pontosX++;
+
+                document.getElementById("pontosX").innerHTML =
+                    pontosX;
+            }
+            else {
+
+                pontosO++;
+
+                document.getElementById("pontosO").innerHTML =
+                    pontosO;
+            }
+        }
+
+        function reiniciar() {
+
+            jogador = "X";
+
+            acabou = false;
+
+            tabuleiro = [
+                "", "", "",
+                "", "", "",
+                "", "", ""
+            ];
+
+            document.getElementById("resultado").innerHTML = "";
+
+            document.getElementById("vez").innerHTML =
+                "VEZ: X";
+
+            for (let i = 0; i < 9; i++) {
+
+                let casa =
+                    document.getElementById("casa" + i);
+
+                casa.innerHTML = "";
+
+                casa.classList.remove("x");
+                casa.classList.remove("o");
+            }
+        }
+
+    </script>
+
+</body>
+
+</html>

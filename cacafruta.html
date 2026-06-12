@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caça Frutas 🍓</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Pixelify Sans", "Segoe UI", sans-serif;
+            background-image: url(img/background.png);
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            image-rendering: pixelated;
+            min-height: 100vh;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+        }
+
+        #header{
+  text-align:center;
+  padding:28px 0 18px;
+  width:100%;
+}
+
+#header h1{
+  font-size:clamp(38px,6.5vw,82px);
+  color:#fff;
+  text-shadow:0 0 30px rgba(238,91,182,0.9), rgb(238,91,182) 3px 4px 0px;
+  line-height:1;
+  letter-spacing:2px;
+}
+
+#header p{
+  font-size:clamp(14px,2.5vw,24px);
+  color:rgb(235,153,203);
+  letter-spacing:8px;
+  text-shadow:rgb(248,32,165) 1px 1px 6px;
+  margin-top:6px;
+}
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(circle, #fff 2px, transparent 3px) 10% 20%/250px 250px,
+                radial-gradient(circle, #ff6ad5 2px, transparent 3px) 60% 30%/220px 220px,
+                radial-gradient(circle, #c774ff 2px, transparent 3px) 30% 80%/280px 280px;
+            animation: luzes 2s infinite alternate;
+        }
+
+        @keyframes luzes {
+            from {
+                opacity: .3;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* ── layout principal ── */
+        #jogo {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 480px;
+            width: 100%;
+            padding: 0 20px 64px;
+        }
+
+        /* ── cabeçalho ── */
+        #cabecalho {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 29px 0 16px;
+            width: 130%;
+        }
+
+        #voltarBtn {
+            position: absolute;
+            left: 0.10px;
+            color: rgb(175, 235, 97);
+            font-size: 17px;
+            font-weight: 700;
+            text-decoration: none;
+            text-shadow: rgb(100, 200, 0) 1px 1px 5px;
+            letter-spacing: 1px;
+            transition: color .2s, transform .18s;
+        }
+
+        #voltarBtn:hover {
+            color: #fff;
+            transform: translateX(-5px);
+        }
+
+        h1 {
+            color: aliceblue;
+            font-size: clamp(24px, 5vw, 44px);
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-shadow: rgb(238, 91, 182) 3px 4px 10px;
+            line-height: 1;
+        }
+
+        /* ── placar ── */
+        #placar {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .statBox {
+            flex: 1;
+            background: rgba(8, 0, 28, .82);
+            border: 2px solid rgb(162, 32, 248);
+            border-radius: 8px;
+            padding: 10px 12px;
+            text-align: center;
+            box-shadow: 0 0 14px rgba(162, 32, 248, .4);
+        }
+
+        .statLabel {
+            color: rgb(200, 155, 255);
+            font-size: 11px;
+            letter-spacing: 2px;
+            margin-bottom: 3px;
+            text-shadow: rgb(130, 0, 240) 1px 1px 4px;
+        }
+
+        .statVal {
+            color: rgb(255, 220, 248);
+            font-size: 26px;
+            font-weight: 700;
+            text-shadow: rgb(248, 32, 165) 1px 1px 6px;
+        }
+
+        /* ── vidas ── */
+        #vidas {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            background: rgba(8, 0, 28, .82);
+            border: 2px solid rgb(162, 32, 248);
+            border-radius: 8px;
+            padding: 10px;
+            box-shadow: 0 0 14px rgba(162, 32, 248, .4);
+            flex-direction: column;
+        }
+
+        .coracao {
+            font-size: 20px;
+            transition: .2s;
+        }
+
+        .coracao.morto {
+            opacity: .18;
+            filter: grayscale(1);
+        }
+
+        /* ── caixa de missão ── */
+        #missaoBox {
+            width: 100%;
+            background: rgba(8, 0, 28, .85);
+            border: 2px solid rgb(238, 91, 182);
+            border-radius: 8px;
+            padding: 12px 16px;
+            text-align: center;
+            box-shadow: 0 0 18px rgba(238, 91, 182, .35);
+            margin-bottom: 10px;
+            min-height: 58px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        #missaoPrincipal {
+            color: rgb(255, 220, 248);
+            font-size: clamp(13px, 2.2vw, 16px);
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-shadow: rgb(248, 32, 165) 1px 1px 5px;
+        }
+
+        #missaoSub {
+            color: rgb(200, 155, 255);
+            font-size: 12px;
+            letter-spacing: 1px;
+            text-shadow: rgb(130, 0, 240) 1px 1px 3px;
+        }
+
+        /* ── progresso ── */
+        #progressoWrap {
+            width: 100%;
+            background: rgba(8, 0, 28, .6);
+            border: 2px solid rgba(162, 32, 248, .5);
+            border-radius: 4px;
+            height: 14px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        #progressoFill {
+            height: 100%;
+            background: linear-gradient(90deg, rgb(162, 32, 248), rgb(238, 91, 182));
+            width: 0%;
+            transition: width .35s;
+        }
+
+        #progressoLabel {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8px;
+            color: rgba(255, 255, 255, .7);
+            letter-spacing: 1px;
+        }
+
+        /* ── tabuleiro ── */
+        #tabuleiro {
+            position: relative;
+            width: 270px;
+            height: 270px;
+            margin-bottom: 10px;
+            flex-shrink: 0;
+        }
+
+        .botaoFruta {
+            position: absolute;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            font-family: "Pixelify Sans", sans-serif;
+            transition: filter .12s;
+            overflow: hidden;
+            filter: brightness(.4) saturate(.4);
+        }
+
+        .botaoFruta.aceso {
+            filter: brightness(1.2) saturate(1.3);
+        }
+
+        .botaoFruta.aceso .emoji {
+            transform: scale(1.12);
+        }
+
+        .botaoFruta.destaque {
+            filter: brightness(1.5) saturate(1.8) drop-shadow(0 0 12px #fff8);
+        }
+
+        .botaoFruta .emoji {
+            font-size: 32px;
+            line-height: 1;
+            transition: transform .12s;
+        }
+
+        /* posições dos quadrantes */
+        #fb0 {
+            top: 0;
+            left: 0;
+            width: 128px;
+            height: 128px;
+            clip-path: circle(87% at 90% 90%);
+            background: rgba(120, 20, 30, .9);
+        }
+
+        #fb1 {
+            top: 0;
+            right: 0;
+            width: 128px;
+            height: 128px;
+            clip-path: circle(87% at 10% 90%);
+            background: rgba(20, 90, 20, .9);
+        }
+
+        #fb2 {
+            bottom: 0;
+            left: 0;
+            width: 128px;
+            height: 128px;
+            clip-path: circle(87% at 90% 10%);
+            background: rgba(20, 50, 120, .9);
+        }
+
+        #fb3 {
+            bottom: 0;
+            right: 0;
+            width: 128px;
+            height: 128px;
+            clip-path: circle(87% at 10% 10%);
+            background: rgba(100, 80, 10, .9);
+        }
+
+        /* botão central */
+        #btnCentral {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: rgba(8, 0, 28, .92);
+            border: 2px solid rgb(238, 91, 182);
+            box-shadow: 0 0 18px rgba(238, 91, 182, .5);
+            cursor: pointer;
+            font-family: "Pixelify Sans", sans-serif;
+            font-size: 10px;
+            color: rgb(232, 204, 252);
+            font-weight: 700;
+            letter-spacing: 1px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            z-index: 20;
+            transition: .2s;
+        }
+
+        #btnCentral:hover {
+            background: rgba(162, 32, 248, .3);
+            box-shadow: 0 0 28px rgba(238, 91, 182, .8);
+            transform: translate(-50%, -50%) scale(1.06);
+        }
+
+        #btnCentral .icone {
+            font-size: 22px;
+        }
+
+        /* ── pips ── */
+        #pips {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            justify-content: center;
+            min-height: 26px;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 8px;
+        }
+
+        .pip {
+            width: 18px;
+            height: 18px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: .25;
+            transition: opacity .2s;
+        }
+
+        .pip.feito {
+            opacity: 1;
+        }
+
+        /* ── dificuldade ── */
+        #dificuldade {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .btnDif {
+            flex: 1;
+            font-family: "Pixelify Sans", sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 8px 4px;
+            background: rgba(8, 0, 28, .7);
+            color: rgb(200, 155, 255);
+            border: 2px solid rgba(162, 32, 248, .5);
+            border-radius: 6px;
+            cursor: pointer;
+            letter-spacing: 1px;
+            transition: .2s;
+        }
+
+        .btnDif:hover {
+            background: rgba(162, 32, 248, .25);
+            border-color: rgb(238, 91, 182);
+            color: #fff;
+        }
+
+        .btnDif.ativo {
+            background: rgba(162, 32, 248, .3);
+            border-color: rgb(238, 91, 182);
+            color: rgb(255, 220, 248);
+            box-shadow: 0 0 10px rgba(238, 91, 182, .4);
+        }
+
+        /* ── overlay game over ── */
+        #overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: rgba(6, 0, 20, .88);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .3s;
+        }
+
+        #overlay.visivel {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        #gameoverBox {
+            background: rgba(8, 0, 28, .96);
+            border: 2px solid rgb(238, 91, 182);
+            border-radius: 8px;
+            box-shadow: 0 0 40px rgba(238, 91, 182, .5);
+            padding: 30px 26px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            max-width: 300px;
+            width: 90vw;
+        }
+
+        #gameoverBox h2 {
+            color: rgb(255, 100, 130);
+            font-size: clamp(18px, 5vw, 28px);
+            text-shadow: rgb(220, 0, 50) 2px 2px 8px;
+        }
+
+        .goEmoji {
+            font-size: 52px;
+        }
+
+        .goPontos {
+            color: rgb(255, 220, 248);
+            font-size: 36px;
+            font-weight: 700;
+            text-shadow: rgb(248, 32, 165) 2px 2px 6px;
+        }
+
+        .goLabel {
+            color: rgb(200, 155, 255);
+            font-size: 13px;
+            letter-spacing: 2px;
+        }
+
+        .goRecorde {
+            color: rgb(175, 235, 97);
+            font-size: 14px;
+            font-weight: 700;
+            text-shadow: rgb(100, 200, 0) 1px 1px 5px;
+            min-height: 20px;
+        }
+
+        #btnReiniciar {
+            font-family: "Pixelify Sans", sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            padding: 11px 22px;
+            background: rgba(162, 32, 248, .2);
+            color: rgb(255, 220, 248);
+            border: 2px solid rgb(238, 91, 182);
+            border-radius: 6px;
+            cursor: pointer;
+            letter-spacing: 2px;
+            box-shadow: 0 0 14px rgba(238, 91, 182, .4);
+            transition: .2s;
+            margin-top: 4px;
+        }
+
+        #btnReiniciar:hover {
+            background: rgba(238, 91, 182, .4);
+            box-shadow: 0 0 24px rgba(238, 91, 182, .8);
+            transform: scale(1.05);
+        }
+
+        /* ── animações ── */
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20% {
+                transform: translateX(-6px);
+            }
+
+            40% {
+                transform: translateX(6px);
+            }
+
+            60% {
+                transform: translateX(-4px);
+            }
+
+            80% {
+                transform: translateX(4px);
+            }
+        }
+
+        .shake {
+            animation: shake .4s ease;
+        }
+
+        @keyframes pulso {
+            0% {
+                box-shadow: 0 0 0 0 rgba(238, 91, 182, .7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 12px rgba(238, 91, 182, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(238, 91, 182, 0);
+            }
+        }
+
+        .pulso {
+            animation: pulso .6s;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- overlay game over -->
+    <div id="overlay">
+        <div id="gameoverBox">
+            <div class="goEmoji" id="goEmoji">💀</div>
+            <h2 id="goTitulo">GAME OVER</h2>
+            <div class="goLabel">Você completou</div>
+            <div class="goPontos" id="goPontos">0</div>
+            <div class="goLabel">rodadas</div>
+            <div class="goRecorde" id="goRecorde"></div>
+            <button id="btnReiniciar">▶ JOGAR DE NOVO</button>
+        </div>
+    </div>
+
+    <div id="jogo">
+
+        <div id="header">
+            <h1>The Juicy Arcade</h1>
+            <p>ARCADE DE FRUTAS</p>
+        </div>
+
+        <div id="cabecalho">
+            <a href="index.html" id="voltarBtn">← VOLTAR</a>
+            <h1>CAÇA FRUTAS</h1>
+        </div>
+
+        <div id="placar">
+            <div class="statBox">
+                <div class="statLabel">PONTOS</div>
+                <div class="statVal" id="txtPontos">0</div>
+            </div>
+            <div class="statBox">
+                <div class="statLabel">RECORDE</div>
+                <div class="statVal" id="txtRecorde">0</div>
+            </div>
+            <div id="vidas">
+                <div class="statLabel" style="font-size:10px">VIDAS</div>
+                <span class="coracao" id="v0">❤️</span>
+                <span class="coracao" id="v1">❤️</span>
+                <span class="coracao" id="v2">❤️</span>
+            </div>
+        </div>
+
+        <div id="missaoBox">
+            <div id="missaoPrincipal">Bem-vindo! 🌟</div>
+            <div id="missaoSub">Escolha a dificuldade e pressione INICIAR</div>
+        </div>
+
+        <div id="progressoWrap">
+            <div id="progressoFill"></div>
+            <div id="progressoLabel">—</div>
+        </div>
+
+        <div id="tabuleiro">
+            <button class="botaoFruta" id="fb0"><span class="emoji">🍓</span></button>
+            <button class="botaoFruta" id="fb1"><span class="emoji">🍉</span></button>
+            <button class="botaoFruta" id="fb2"><span class="emoji">🫐</span></button>
+            <button class="botaoFruta" id="fb3"><span class="emoji">🥭</span></button>
+            <button id="btnCentral">
+                <span class="icone">🌟</span>
+                <span id="txtCentral">INICIAR</span>
+            </button>
+        </div>
+
+        <div id="pips"></div>
+
+        <div id="dificuldade">
+            <button class="btnDif" data-vel="0.8" onclick="setVelocidade(0.8)">🐢 FÁCIL</button>
+            <button class="btnDif ativo" data-vel="1.4" onclick="setVelocidade(1.4)">🐇 NORMAL</button>
+            <button class="btnDif" data-vel="2.2" onclick="setVelocidade(2.2)">⚡ DIFÍCIL</button>
+        </div>
+
+    </div>
+
+    <script>
+        /* ─── dados ─── */
+        const FRUTAS = [
+            { id: 0, nome: "Morango", emoji: "🍓", freq: 440 },
+            { id: 1, nome: "Melancia", emoji: "🍉", freq: 554 },
+            { id: 2, nome: "Mirtilo", emoji: "🫐", freq: 330 },
+            { id: 3, nome: "Manga", emoji: "🥭", freq: 659 }
+        ];
+
+        /* ─── estado ─── */
+        let sequencia = [];   // sequência completa acumulada
+        let velocidade = 1.4;
+        let pontos = 0;
+        let recorde = parseInt(localStorage.getItem("cacafrutas_recorde") || "0");
+        let vidas = 3;
+        let jogando = false;
+        let podeClicar = false;
+        let modoAtual = null; // objeto desafio da rodada
+        let respostas = [];   // cliques do jogador na fase de resposta
+        let audioCtx = null;
+
+        const MODOS = [
+            {
+                id: "simon",
+                desc: () => "🔁 REPITA a sequência na ordem",
+                sub: () => "",
+                montarResposta: () => [...sequencia],   // resposta esperada = a sequência toda
+                multiplo: true                          // exige vários cliques em ordem
+            },
+            {
+                id: "primeira",
+                desc: () => "🥇 Qual foi a PRIMEIRA fruta?",
+                sub: () => "Clique 1 vez",
+                montarResposta: () => [sequencia[0]],
+                multiplo: false
+            },
+            {
+                id: "ultima",
+                desc: () => "🏁 Qual foi a ÚLTIMA fruta?",
+                sub: () => "Clique 1 vez",
+                montarResposta: () => [sequencia[sequencia.length - 1]],
+                multiplo: false
+            },
+            {
+                id: "maisvezes",
+                desc: () => {
+                    const m = frutaMaisFrequente();
+                    // dica visual: mostra o emoji da fruta que mais apareceu
+                    // (só é sorteado quando a sequência tem ≥ 4 elementos)
+                    return "📊 Qual fruta apareceu MAIS VEZES?";
+                },
+                sub: () => "Clique 1 vez",
+                montarResposta: () => [frutaMaisFrequente()],
+                multiplo: false
+            },
+            {
+                id: "contagem",
+                desc: () => {
+                    const alvo = sequencia[Math.floor(Math.random() * sequencia.length)];
+                    modoAtual._alvo = alvo;
+                    return `🔢 Quantas vezes apareceu ${FRUTAS[alvo].emoji}?`;
+                },
+                sub: () => "Clique esse número de vezes em qualquer fruta",
+                montarResposta: () => {
+                    const n = sequencia.filter(x => x === modoAtual._alvo).length;
+                    return Array(n).fill(0); // "0" = qualquer fruta, conta só a quantidade
+                },
+                multiplo: true,
+                qualquerFruta: true   // não importa qual botão, só quantos cliques
+            }
+        ];
+
+        function frutaMaisFrequente() {
+            const cont = [0, 0, 0, 0];
+            for (const f of sequencia) cont[f]++;
+            let maior = 0;
+            for (let i = 1; i < 4; i++) if (cont[i] > cont[maior]) maior = i;
+            return maior;
+        }
+
+        /* sorteia um modo válido para o tamanho atual da sequência */
+        function sortearModo() {
+            let candidatos = [...MODOS];
+            // "maisvezes" só faz sentido com sequência ≥ 4
+            if (sequencia.length < 4) candidatos = candidatos.filter(m => m.id !== "maisvezes");
+            // "contagem" só faz sentido com sequência ≥ 3
+            if (sequencia.length < 3) candidatos = candidatos.filter(m => m.id !== "contagem");
+            // nas primeiras rodadas prefere simon para ensinar a mecânica
+            if (sequencia.length <= 2) return MODOS[0];
+            return candidatos[Math.floor(Math.random() * candidatos.length)];
+        }
+
+        /* ─── áudio ─── */
+        function getAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            return audioCtx;
+        }
+        function tocarTom(freq, dur) {
+            try {
+                const ctx = getAudio();
+                const o = ctx.createOscillator(), g = ctx.createGain();
+                o.connect(g); g.connect(ctx.destination);
+                o.type = "square"; o.frequency.value = freq;
+                g.gain.setValueAtTime(0.14, ctx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+                o.start(ctx.currentTime); o.stop(ctx.currentTime + dur);
+            } catch (e) { }
+        }
+        function tocarErro() {
+            try {
+                const ctx = getAudio();
+                [180, 140].forEach((f, i) => {
+                    const o = ctx.createOscillator(), g = ctx.createGain();
+                    o.connect(g); g.connect(ctx.destination);
+                    o.type = "sawtooth"; o.frequency.value = f;
+                    g.gain.setValueAtTime(0.16, ctx.currentTime + i * .18);
+                    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * .18 + .28);
+                    o.start(ctx.currentTime + i * .18); o.stop(ctx.currentTime + i * .18 + .3);
+                });
+            } catch (e) { }
+        }
+        function tocarAcerto() {
+            try {
+                const ctx = getAudio();
+                [523, 659, 784].forEach((f, i) => {
+                    const o = ctx.createOscillator(), g = ctx.createGain();
+                    o.connect(g); g.connect(ctx.destination);
+                    o.type = "square"; o.frequency.value = f;
+                    g.gain.setValueAtTime(0.1, ctx.currentTime + i * .1);
+                    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * .1 + .18);
+                    o.start(ctx.currentTime + i * .1); o.stop(ctx.currentTime + i * .1 + .2);
+                });
+            } catch (e) { }
+        }
+
+        /* ─── UI helpers ─── */
+        function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+        function setMissao(principal, sub = "") {
+            document.getElementById("missaoPrincipal").textContent = principal;
+            document.getElementById("missaoSub").textContent = sub;
+        }
+
+        function setProgresso(atual, total, label = "") {
+            const pct = total > 0 ? (atual / total) * 100 : 0;
+            document.getElementById("progressoFill").style.width = pct + "%";
+            document.getElementById("progressoLabel").textContent = label || (total > 0 ? atual + " / " + total : "—");
+        }
+
+        function atualizarVidas() {
+            for (let i = 0; i < 3; i++) {
+                document.getElementById("v" + i).classList.toggle("morto", i >= vidas);
+            }
+        }
+
+        function atualizarPontos() {
+            document.getElementById("txtPontos").textContent = pontos;
+            document.getElementById("txtRecorde").textContent = recorde;
+        }
+
+        async function acenderBotao(id, dur = 280) {
+            const btn = document.getElementById("fb" + id);
+            btn.classList.add("aceso");
+            tocarTom(FRUTAS[id].freq, dur / 1000);
+            await sleep(dur);
+            btn.classList.remove("aceso");
+        }
+
+        function destacarBotao(id) {
+            const btn = document.getElementById("fb" + id);
+            btn.classList.add("destaque");
+            setTimeout(() => btn.classList.remove("destaque"), 800);
+        }
+
+        function montarPips(esperados) {
+            const el = document.getElementById("pips");
+            el.innerHTML = "";
+            for (const id of esperados) {
+                const d = document.createElement("div");
+                d.className = "pip";
+                d.textContent = FRUTAS[id]?.emoji ?? "●";
+                el.appendChild(d);
+            }
+        }
+
+        function marcarPip(idx) {
+            const pip = document.getElementById("pips").children[idx];
+            if (pip) pip.classList.add("feito");
+        }
+
+        function limparPips() {
+            document.getElementById("pips").innerHTML = "";
+        }
+
+        /* ─── mostrar sequência ─── */
+        async function mostrarSequencia() {
+            podeClicar = false;
+            setMissao("👀 Observe!", "Memorize a sequência...");
+            setProgresso(0, sequencia.length);
+            limparPips();
+
+            const dur = Math.max(160, Math.round(420 / velocidade));
+            const gap = Math.max(60, Math.round(160 / velocidade));
+
+            await sleep(500);
+            for (let i = 0; i < sequencia.length; i++) {
+                await sleep(gap);
+                await acenderBotao(sequencia[i], dur);
+                await sleep(gap);
+                setProgresso(i + 1, sequencia.length);
+            }
+
+            await sleep(300);
+            prepararRodada();
+        }
+
+        /* ─── preparar fase de resposta ─── */
+        function prepararRodada() {
+            modoAtual = sortearModo();
+            const esperados = modoAtual.montarResposta();
+            respostas = [];
+
+            // pips: só mostra para modos de sequência
+            if (modoAtual.multiplo && !modoAtual.qualquerFruta) {
+                montarPips(esperados);
+            } else if (modoAtual.qualquerFruta) {
+                // mostra N pontos neutros para dar feedback de contagem
+                const el = document.getElementById("pips");
+                el.innerHTML = "";
+                for (let i = 0; i < esperados.length; i++) {
+                    const d = document.createElement("div");
+                    d.className = "pip";
+                    d.textContent = "●";
+                    el.appendChild(d);
+                }
+            } else {
+                limparPips();
+            }
+
+            setMissao(modoAtual.desc(), modoAtual.sub());
+            setProgresso(0, esperados.length);
+
+            // destaca visualmente a fruta alvo para modos de reconhecimento
+            if (modoAtual.id === "primeira") destacarBotao(sequencia[0]);
+            if (modoAtual.id === "ultima") destacarBotao(sequencia[sequencia.length - 1]);
+            if (modoAtual.id === "maisvezes") destacarBotao(frutaMaisFrequente());
+
+            podeClicar = true;
+        }
+
+        /* ─── clique do jogador ─── */
+        async function clicarFruta(id) {
+            if (!podeClicar || !jogando) return;
+            podeClicar = false;
+
+            await acenderBotao(id, 220);
+
+            const esperados = modoAtual.montarResposta();
+
+            if (modoAtual.qualquerFruta) {
+                // conta só os cliques, não importa qual fruta
+                respostas.push(id);
+                marcarPip(respostas.length - 1);
+                setProgresso(respostas.length, esperados.length);
+
+                if (respostas.length < esperados.length) {
+                    setMissao(modoAtual.desc(), respostas.length + " de " + esperados.length);
+                    podeClicar = true;
+                    return;
+                }
+                // chegou ao número certo → acerto
+                await acertar();
+                return;
+            }
+
+            if (!modoAtual.multiplo) {
+                // resposta única — acerto ou erro imediato
+                if (id === esperados[0]) {
+                    await acertar();
+                } else {
+                    await errar(esperados);
+                }
+                return;
+            }
+
+            // modo simon (sequência completa)
+            const pos = respostas.length;
+            respostas.push(id);
+            marcarPip(pos);
+            setProgresso(respostas.length, esperados.length);
+
+            if (respostas[pos] !== esperados[pos]) {
+                await errar(esperados);
+                return;
+            }
+
+            if (respostas.length === esperados.length) {
+                await acertar();
+                return;
+            }
+
+            setMissao("👍 Certo!", respostas.length + " de " + esperados.length);
+            podeClicar = true;
+        }
+
+        async function acertar() {
+            tocarAcerto();
+            pontos++;
+            if (pontos > recorde) {
+                recorde = pontos;
+                localStorage.setItem("cacafrutas_recorde", recorde);
+            }
+            atualizarPontos();
+            setMissao("✅ Acertou! +" + pontos, "Prepare-se para mais...");
+            setProgresso(1, 1, "✓");
+
+            await sleep(900);
+            sequencia.push(Math.floor(Math.random() * 4));
+            await mostrarSequencia();
+        }
+
+        async function errar(esperados) {
+            tocarErro();
+            vidas--;
+            atualizarVidas();
+
+            const tabuleiro = document.getElementById("tabuleiro");
+            tabuleiro.classList.add("shake");
+            setTimeout(() => tabuleiro.classList.remove("shake"), 450);
+
+            if (vidas <= 0) {
+                await sleep(600);
+                mostrarGameOver();
+                return;
+            }
+
+            // mostra a resposta correta brevemente antes de repetir
+            setMissao("❌ Não era essa!", "A resposta certa era...");
+            await sleep(400);
+            for (const id of esperados.slice(0, 3)) {   // mostra até 3 da resposta certa
+                await acenderBotao(id, 300);
+                await sleep(120);
+            }
+
+            setMissao("↩️ Repetindo...", vidas + " vida(s) restante(s)");
+            await sleep(700);
+            await mostrarSequencia();
+        }
+
+        /* ─── game over ─── */
+        function mostrarGameOver() {
+            jogando = false;
+            podeClicar = false;
+
+            document.getElementById("goPontos").textContent = pontos;
+
+            let titulo = "GAME OVER", emoji = "💀";
+            if (pontos >= 15) { titulo = "INCRÍVEL!"; emoji = "🏆"; }
+            else if (pontos >= 8) { titulo = "MUITO BOM!"; emoji = "🌟"; }
+            else if (pontos >= 3) { titulo = "BOA TENTATIVA!"; emoji = "🍀"; }
+
+            document.getElementById("goTitulo").textContent = titulo;
+            document.getElementById("goEmoji").textContent = emoji;
+            document.getElementById("goRecorde").textContent =
+                pontos > 0 && pontos >= recorde ? "🆕 NOVO RECORDE!" :
+                    recorde > 0 ? "🏅 RECORDE: " + recorde : "";
+
+            document.getElementById("overlay").classList.add("visivel");
+            document.getElementById("txtCentral").textContent = "INICIAR";
+            document.getElementById("btnCentral").querySelector(".icone").textContent = "🌟";
+        }
+
+        /* ─── iniciar ─── */
+        async function iniciarJogo() {
+            if (jogando) return;
+            jogando = true;
+            pontos = 0;
+            vidas = 3;
+            sequencia = [Math.floor(Math.random() * 4)];
+            respostas = [];
+
+            atualizarVidas();
+            atualizarPontos();
+            document.getElementById("overlay").classList.remove("visivel");
+            document.getElementById("btnCentral").querySelector(".icone").textContent = "⏳";
+            document.getElementById("txtCentral").textContent = "";
+
+            setMissao("🌟 Prepare-se!", "");
+            await sleep(600);
+            await mostrarSequencia();
+        }
+
+        /* ─── velocidade ─── */
+        function setVelocidade(vel) {
+            velocidade = vel;
+            document.querySelectorAll(".btnDif").forEach(b => {
+                b.classList.toggle("ativo", parseFloat(b.dataset.vel) === vel);
+            });
+        }
+
+        /* ─── eventos ─── */
+        document.getElementById("btnCentral").addEventListener("click", iniciarJogo);
+        document.getElementById("btnReiniciar").addEventListener("click", () => {
+            document.getElementById("overlay").classList.remove("visivel");
+            setTimeout(iniciarJogo, 200);
+        });
+
+        for (let i = 0; i < 4; i++) {
+            document.getElementById("fb" + i).addEventListener("click", () => clicarFruta(i));
+        }
+
+        document.addEventListener("keydown", e => {
+            const mapa = { q: 0, e: 1, z: 2, c: 3 };
+            if ((e.key === " " || e.key === "Enter") && !jogando) { iniciarJogo(); return; }
+            if (mapa[e.key] !== undefined && podeClicar) clicarFruta(mapa[e.key]);
+        });
+
+        /* ─── init ─── */
+        atualizarVidas();
+        atualizarPontos();
+    </script>
+</body>
+
+</html>

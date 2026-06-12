@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Troca Frutas 🍓</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+        }
+
+
+        #header {
+            text-align: center;
+            padding: 28px 0 18px;
+            width: 100%;
+        }
+
+        #header h1 {
+            font-size: clamp(38px, 6.5vw, 82px);
+            color: #fff;
+            text-shadow: 0 0 30px rgba(238, 91, 182, 0.9), rgb(238, 91, 182) 3px 4px 0px;
+            line-height: 1;
+            letter-spacing: 2px;
+        }
+
+        #header p {
+            font-size: clamp(14px, 2.5vw, 24px);
+            color: rgb(235, 153, 203);
+            letter-spacing: 8px;
+            text-shadow: rgb(248, 32, 165) 1px 1px 6px;
+            margin-top: 6px;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            background-image: url(img/background.png);
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            image-rendering: pixelated;
+            font-family: "Pixelify Sans", sans-serif;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+
+            background:
+                radial-gradient(circle, #fff 2px, transparent 3px) 10% 20%/250px 250px,
+                radial-gradient(circle, #ff6ad5 2px, transparent 3px) 60% 30%/220px 220px,
+                radial-gradient(circle, #c774ff 2px, transparent 3px) 30% 80%/280px 280px;
+
+            animation: luzes 2s infinite alternate;
+        }
+
+        @keyframes luzes {
+            from {
+                opacity: .3;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .container {
+            width: 90%;
+            max-width: 900px;
+
+            background: rgba(8, 0, 28, .85);
+
+            border: 2px solid #ff59d8;
+
+            border-radius: 12px;
+
+            padding: 30px;
+
+            text-align: center;
+
+            box-shadow:
+                0 0 15px #ff59d8,
+                0 0 40px rgba(255, 89, 216, .4);
+        }
+
+        h1 {
+            font-size: 58px;
+            margin-bottom: 20px;
+
+            color: white;
+
+            text-shadow:
+                0 0 10px #ff59d8,
+                0 0 20px #ff59d8;
+        }
+
+        #voltar {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            text-decoration: none;
+            color: rgb(214, 152, 255);
+            font-size: 20px;
+            font-weight: bold;
+            transition: 0.2s;
+            z-index: 10;
+        }
+
+        #voltar:hover {
+            color: #fff;
+            transform: translateX(-5px);
+        }
+
+        h3 {
+            font-size: 20px;
+            margin-bottom: 35px;
+            color: #d7b3ff;
+        }
+
+        .lista {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        p {
+            font-size: 22px;
+            line-height: 1.3;
+        }
+
+        strong {
+            color: #ff74d4;
+        }
+
+        input {
+            width: 100%;
+            max-width: 400px;
+            font-family: "Pixelify Sans", sans-serif;
+            padding: 15px;
+            border: none;
+            outline: none;
+            border-radius: 8px;
+            text-align: center;
+            background: #12003a;
+            color: white;
+            border: 2px solid #a220f8;
+        }
+
+        button {
+            margin-top: 20px;
+            font-family: "Pixelify Sans", sans-serif;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #a220f8;
+            color: white;
+            transition: .2s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+
+            box-shadow:
+                0 0 15px #ff59d8,
+                0 0 30px #ff59d8;
+        }
+
+        @media(max-width:768px) {
+
+            h1 {
+                font-size: 18px;
+            }
+
+            p {
+                font-size: 10px;
+            }
+
+            h3 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="header">
+        <h1>The Juicy Arcade</h1>
+        <p>ARCADE DE FRUTAS</p>
+    </div>
+    <br>
+
+    <a href="index.html" id="voltar">← VOLTAR</a>
+
+    <div class="container">
+
+        <h1>TROCA FRUTAS</h1>
+
+        <h3>Digite uma palavra e transforme todos os títulos!</h3>
+
+        <div class="lista">
+
+            <p>A Era do <strong>Morango</strong></p>
+
+            <p>O Senhor dos <strong>Abacaxis</strong></p>
+
+            <p>Piratas do <strong>Mamão</strong></p>
+
+            <p>Harry Potter e a Câmara das <strong>Bananas</strong></p>
+
+            <p>Jurassic <strong>Pera</strong></p>
+
+            <p>Procurando <strong>Melancia</strong></p>
+
+            <p>Missão <strong>Manga</strong></p>
+
+            <p>Guardiões da <strong>Fruteira</strong></p>
+
+        </div>
+
+        <input type="text" placeholder="Digite uma palavra..." id="palavra">
+
+        <br>
+
+        <button onclick="mudaPalavra()">
+            TROCAR
+        </button>
+
+    </div>
+
+    <script>
+
+        function mudaPalavra() {
+
+            var palavra =
+                document.getElementById("palavra").value;
+
+            if (palavra.trim() === "") {
+                return;
+            }
+
+            var trocar =
+                document.getElementsByTagName("strong");
+
+            for (let i = 0; i < trocar.length; i++) {
+
+                trocar[i].innerHTML = palavra;
+
+            }
+
+        }
+
+    </script>
+
+</body>
+
+</html>
